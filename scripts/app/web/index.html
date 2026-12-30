@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EU ExamHub</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#/home"><b>EU</b> ExamHub</a>
+    <span id="modeBadge" class="pill flag" hidden>EXAM MODE</span>
+    <span class="spacer"></span>
+    <span id="timer" class="timer" hidden></span>
+    <a id="adminLink" class="btn small ghost" href="#/admin" hidden>Admin</a>
+    <span id="who" class="who"></span>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+</header>
+
+<div id="netBanner" class="banner" hidden></div>
+<main class="wrap" id="view" aria-live="polite"><p class="muted">Loading…</p></main>
+
+<footer class="foot">
+  <span id="srv" class="mono" title="Which servers answered the last request: useful to watch NLB and Always On failovers">…</span>
+  <span id="saved" class="mono"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

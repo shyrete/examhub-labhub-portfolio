@@ -1,0 +1,166 @@
+"""Generates sql/02-seed-questions.sql from the original question bank below.
+All questions are original, written for the EU ExamHub TFE demo (not copied from any exam)."""
+import json, pathlib, random
+rnd = random.Random(802)  # fixed seed: same shuffled order every run
+
+EXAMS = [
+    # code, title, vendor, minutes, questions per attempt, pass %
+    ("AZ-802", "AZ-802: Administering Windows Server", "Microsoft", 30, 16, 70),
+    ("CLF-C02", "AWS Certified Cloud Practitioner (CLF-C02)", "AWS", 30, 16, 70),
+]
+
+# (exam, domain, kind, stem, options, correct indexes, explanation)
+Q = [
+ # ---------------- AZ-802 ----------------
+ ("AZ-802","Identity: AD DS and Entra ID","S",
+  "Your company syncs an on-premises AD DS forest to Microsoft Entra ID. Users must sign in to Microsoft 365 with their on-premises password, and authentication must keep working even if every on-premises server is offline. Which sign-in method should you configure in Microsoft Entra Connect?",
+  ["Password hash synchronization","Pass-through authentication","Federation with AD FS","Seamless single sign-on only"],[0],
+  "Password hash synchronization stores a hash of the password hash in Entra ID, so Entra ID can authenticate users without contacting on-premises servers. Pass-through authentication and AD FS both depend on on-premises servers."),
+ ("AZ-802","Identity: AD DS and Entra ID","S",
+  "A new branch office has no IT staff and the server room cannot be locked. Users need fast local logons. Which type of domain controller should you deploy?",
+  ["A read-only domain controller (RODC)","A writable domain controller holding all FSMO roles","A global catalog server with BitLocker disabled","A member server running only DNS"],[0],
+  "An RODC holds a read-only copy of AD DS and caches only the passwords you allow, which limits the damage if the server is stolen."),
+ ("AZ-802","Identity: AD DS and Entra ID","M",
+  "Which TWO operations master (FSMO) roles exist only once in the whole forest? Choose two.",
+  ["Schema master","Domain naming master","RID master","PDC emulator","Infrastructure master"],[0,1],
+  "Schema master and domain naming master are forest-wide. RID master, PDC emulator and infrastructure master exist once per domain."),
+ ("AZ-802","Identity: AD DS and Entra ID","S",
+  "Members of the Finance group must use passwords of at least 16 characters. All other users keep the current domain password policy. What should you use?",
+  ["A fine-grained password policy (password settings object) applied to the Finance group","A GPO with a password policy linked to the Finance OU","The local security policy on each Finance PC","Microsoft Entra password protection"],[0],
+  "Password policies in a GPO only apply to domain accounts when linked at the domain level. Fine-grained password policies (PSOs) let you target a group."),
+ ("AZ-802","Hyper-V and virtualization","S",
+  "You must run Hyper-V inside a virtual machine to host student labs. Which command do you run on the physical host while the VM is off?",
+  ["Set-VMProcessor -VMName LABHOST01 -ExposeVirtualizationExtensions $true","Enable-VMIntegrationService -VMName LABHOST01 -Name 'Guest Service Interface'","Set-VMMemory -VMName LABHOST01 -DynamicMemoryEnabled $true","Set-VMHost -EnableEnhancedSessionMode $true"],[0],
+  "Nested virtualization requires exposing the processor's virtualization extensions to the VM. The VM must be turned off when you change this setting."),
+ ("AZ-802","Hyper-V and virtualization","S",
+  "You need to create 30 lab VMs from the same sysprepped Windows Server image while using as little disk space as possible. Which disk type should each VM use?",
+  ["A differencing disk whose parent is the base image","A fixed-size VHDX copied from the base image","A pass-through physical disk","A checkpoint of the base VM"],[0],
+  "A differencing disk only stores the changes made by its VM; the read-only parent is shared by every VM."),
+ ("AZ-802","Hyper-V and virtualization","S",
+  "You must move a running VM from HOST1 to HOST2 with no downtime. The hosts are not in a cluster and do not share storage. What should you use?",
+  ["Shared-nothing live migration","Quick migration","Export and import","Hyper-V Replica planned failover"],[0],
+  "Shared-nothing live migration moves both the running VM and its storage between hosts that share nothing but a network connection."),
+ ("AZ-802","Storage and file services","S",
+  "You plan a Storage Spaces Direct (S2D) cluster for a highly available file server. What is the minimum requirement?",
+  ["At least two servers running Windows Server Datacenter","At least two servers running Windows Server Standard","At least four servers running Windows Server Datacenter","One server with a shared SAS enclosure"],[0],
+  "S2D is a Datacenter edition feature and needs at least two servers that pool their local disks."),
+ ("AZ-802","Storage and file services","S",
+  "Users in Geneva and Munich must open the same folder path, and each office must keep a local copy of the files. Which combination should you deploy?",
+  ["DFS Namespaces and DFS Replication","Storage Replica and BranchCache","Work Folders and Offline Files","Azure Backup and Storage Migration Service"],[0],
+  "DFS Namespaces give one path (\\\\domain\\share) that points to several servers; DFS Replication keeps the folder targets in sync."),
+ ("AZ-802","Storage and file services","S",
+  "You want an on-premises file server to keep only frequently used files on local disks and store the rest in an Azure file share. What should you configure?",
+  ["Azure File Sync with cloud tiering","Storage Migration Service","A scheduled AzCopy task","The Azure Backup MARS agent"],[0],
+  "Azure File Sync with cloud tiering keeps hot files locally and replaces cold files with pointers to the Azure file share."),
+ ("AZ-802","High availability and disaster recovery","S",
+  "Your two-node failover cluster needs a witness. You do not want to deploy another VM or file server. What should you configure?",
+  ["A cloud witness in an Azure storage account","A file share witness on a domain controller","A disk witness on local storage","No witness: two nodes always keep quorum"],[0],
+  "A cloud witness uses a blob in an Azure storage account as the tie-breaking vote, with no extra server to maintain."),
+ ("AZ-802","High availability and disaster recovery","M",
+  "Which TWO are required before you can add a database to a SQL Server Always On availability group? Choose two.",
+  ["The SQL Server instances run on nodes of a Windows Server Failover Cluster","The database uses the FULL recovery model and has a full backup","All replicas use the same shared SAN disk","SQL Server Enterprise edition on every replica","The same IP address on every replica"],[0,1],
+  "Availability groups are built on WSFC and need the FULL recovery model plus a full backup. They do not use shared storage, and SQL Server Standard supports basic availability groups."),
+ ("AZ-802","High availability and disaster recovery","S",
+  "Two web servers running as Hyper-V VMs use Network Load Balancing (NLB) in unicast mode. Clients cannot reach the cluster IP address. What should you enable on the VMs' network adapters?",
+  ["MAC address spoofing","DHCP guard","Router guard","SR-IOV"],[0],
+  "In unicast mode NLB replaces the adapter's MAC address with a shared cluster MAC, so the Hyper-V switch must allow MAC address spoofing."),
+ ("AZ-802","Hybrid management and security","S",
+  "You need to manage on-premises Windows servers from the Azure portal, assign Azure Policy to them and patch them with Azure Update Manager. What should you deploy first?",
+  ["Azure Arc-enabled servers (Connected Machine agent)","Azure Migrate","Azure Site Recovery","A Windows Admin Center gateway"],[0],
+  "Azure Arc projects on-premises servers into Azure as resources, so Azure Policy and Update Manager can target them."),
+ ("AZ-802","Hybrid management and security","S",
+  "Servers must be patched every month, but never during published exam weeks. What is the best way to do this with Azure Update Manager?",
+  ["Use a maintenance configuration whose schedule avoids the exam weeks","Enable automatic approval on a WSUS server","Defer quality updates by 30 days with Windows Update for Business","Install updates manually after each exam week"],[0],
+  "Maintenance configurations define when updates may install, so you control the patch windows centrally."),
+ ("AZ-802","Hybrid management and security","S",
+  "Each server must have a unique local administrator password that changes automatically and is stored securely in Active Directory. What should you implement?",
+  ["Windows LAPS","Group Policy Preferences local user passwords","Credential Guard","The Protected Users group"],[0],
+  "Windows LAPS rotates the local administrator password and stores it in AD DS or Entra ID with access control. GPP passwords are insecure and deprecated."),
+
+ # ---------------- CLF-C02 ----------------
+ ("CLF-C02","Cloud Concepts","S",
+  "A startup stops buying servers upfront and instead pays each month only for the compute it actually uses. Which benefit of the AWS Cloud does this describe?",
+  ["Trade fixed expense for variable expense","Go global in minutes","Stop guessing capacity","Benefit from massive economies of scale"],[0],
+  "Paying only for what you consume replaces upfront capital spending (fixed expense) with variable expense."),
+ ("CLF-C02","Cloud Concepts","S",
+  "Which pillar of the AWS Well-Architected Framework focuses on recovering from failures and meeting demand?",
+  ["Reliability","Performance efficiency","Operational excellence","Sustainability"],[0],
+  "The reliability pillar covers a workload's ability to recover from failures and to perform its function consistently."),
+ ("CLF-C02","Cloud Concepts","S",
+  "Why would a company deploy its web servers across several Availability Zones in one Region?",
+  ["To keep the application available if one data center fails","To lower latency for users on other continents","To reduce the price of each EC2 instance","To keep data in several countries"],[0],
+  "Availability Zones are isolated locations within a Region; spreading resources across them protects against the failure of one zone."),
+ ("CLF-C02","Cloud Concepts","S",
+  "A company moves an application to Amazon EC2 without changing its code. Which migration strategy is this?",
+  ["Rehost (lift and shift)","Replatform","Refactor","Retire"],[0],
+  "Rehosting moves the application as it is. Replatforming makes a few cloud optimizations; refactoring redesigns it."),
+ ("CLF-C02","Security and Compliance","S",
+  "Under the AWS shared responsibility model, which task is the CUSTOMER's responsibility?",
+  ["Patching the guest operating system on Amazon EC2 instances","Physical security of AWS data centers","Patching the hypervisor","Maintaining the network hardware of AWS Regions"],[0],
+  "AWS secures the cloud itself (facilities, hardware, hypervisor). The customer secures what runs in the cloud, including the EC2 guest OS."),
+ ("CLF-C02","Security and Compliance","S",
+  "An auditor asks for AWS SOC and ISO compliance reports. Where can you download them?",
+  ["AWS Artifact","AWS Config","AWS Trusted Advisor","Amazon Inspector"],[0],
+  "AWS Artifact is the self-service portal for AWS compliance reports and agreements."),
+ ("CLF-C02","Security and Compliance","M",
+  "Which TWO are best practices for the AWS account root user? Choose two.",
+  ["Enable multi-factor authentication (MFA) on the root user","Use other identities, not the root user, for everyday tasks","Share the root user credentials with the admin team","Create access keys for the root user for scripts","Disable the root user password"],[0,1],
+  "Protect the root user with MFA and use it only for the few tasks that require it. Never create root access keys or share its credentials."),
+ ("CLF-C02","Security and Compliance","S",
+  "Which service continuously analyzes CloudTrail events, VPC Flow Logs and DNS logs to detect threats?",
+  ["Amazon GuardDuty","AWS Shield","Amazon Macie","AWS WAF"],[0],
+  "GuardDuty is a threat-detection service. Shield protects against DDoS, Macie finds sensitive data in S3, WAF filters web requests."),
+ ("CLF-C02","Cloud Technology and Services","S",
+  "A developer wants code to run when a file is uploaded, without managing any servers. Which service fits best?",
+  ["AWS Lambda","Amazon EC2","Amazon Lightsail","AWS Elastic Beanstalk"],[0],
+  "Lambda is serverless: it runs code in response to events and you pay only for the execution time."),
+ ("CLF-C02","Cloud Technology and Services","S",
+  "Which service provides highly durable object storage and can host a static website?",
+  ["Amazon S3","Amazon EBS","Amazon EFS","EC2 instance store"],[0],
+  "Amazon S3 stores objects with very high durability and has a static website hosting feature."),
+ ("CLF-C02","Cloud Technology and Services","S",
+  "A company needs a managed MySQL database with automated backups and patching. Which service should it use?",
+  ["Amazon RDS","Amazon DynamoDB","Amazon Redshift","Amazon ElastiCache"],[0],
+  "Amazon RDS is a managed relational database service that supports MySQL, PostgreSQL and other engines."),
+ ("CLF-C02","Cloud Technology and Services","S",
+  "Which service caches content at edge locations to deliver it to users with low latency?",
+  ["Amazon CloudFront","Amazon Route 53","AWS Global Accelerator","AWS Direct Connect"],[0],
+  "CloudFront is AWS's content delivery network (CDN); it caches content at edge locations close to users."),
+ ("CLF-C02","Billing, Pricing, and Support","S",
+  "A workload runs 24/7 at a steady level and will stay for three years. Which pricing option usually costs the least?",
+  ["Savings Plans or Reserved Instances with a 3-year term","On-Demand Instances","Spot Instances","Dedicated Hosts billed on demand"],[0],
+  "Commitments of 1 or 3 years give large discounts for steady usage. Spot is cheaper but can be interrupted, so it does not suit a steady workload."),
+ ("CLF-C02","Billing, Pricing, and Support","S",
+  "Which tool lets you visualize past AWS costs and forecast future spending?",
+  ["AWS Cost Explorer","AWS Pricing Calculator","AWS Budgets","AWS Trusted Advisor"],[0],
+  "Cost Explorer shows cost history and forecasts. The Pricing Calculator estimates costs before you build."),
+ ("CLF-C02","Billing, Pricing, and Support","S",
+  "The finance team wants an email alert when monthly spending exceeds 500 USD. What should you use?",
+  ["AWS Budgets","AWS Cost Explorer","AWS Organizations","AWS Artifact"],[0],
+  "AWS Budgets sends alerts when actual or forecasted costs cross a threshold you define."),
+ ("CLF-C02","Billing, Pricing, and Support","S",
+  "A company has 12 AWS accounts and wants one bill with combined volume discounts. What should it use?",
+  ["Consolidated billing in AWS Organizations","AWS Control Tower guardrails","IAM roles across accounts","The AWS Cost and Usage Report"],[0],
+  "Consolidated billing in AWS Organizations gives one bill for all member accounts and combines usage for volume pricing."),
+]
+
+def sq(s):  # T-SQL Unicode string literal
+    return "N'" + s.replace("'", "''") + "'"
+
+out = ["/* EU ExamHub - 02 - Seed the exams and the ORIGINAL question bank (generated by tools/make_seed.py)",
+       "   Run on EXSQL01 after 01-create-database.sql. Safe to re-run: it deletes and reloads the bank only if no attempt exists yet. */",
+       "USE ExamHub;", "GO", "SET NOCOUNT ON;",
+       "IF EXISTS (SELECT 1 FROM dbo.Attempts) BEGIN RAISERROR('Attempts exist: the bank is not reloaded, to protect student history.',16,1); RETURN; END",
+       "DELETE FROM dbo.Questions; DELETE FROM dbo.Exams;"]
+for c,t,v,m,n,p in EXAMS:
+    out.append(f"INSERT dbo.Exams(ExamCode,Title,Vendor,DurationMin,QuestionCount,PassPercent) VALUES ({sq(c)},{sq(t)},{sq(v)},{m},{n},{p});")
+for e,d,k,stem,opts,cor,ex in Q:
+    assert k in "SM" and all(0 <= i < len(opts) for i in cor) and (len(cor) == 1) == (k == "S")
+    order = list(range(len(opts))); rnd.shuffle(order)          # written with the right answer first: shuffle it away
+    opts = [opts[i] for i in order]; cor = sorted(order.index(i) for i in cor)
+    out.append("INSERT dbo.Questions(ExamCode,Domain,Kind,Stem,OptionsJson,CorrectJson,Explanation) VALUES ("
+               f"{sq(e)},{sq(d)},'{k}',{sq(stem)},{sq(json.dumps(opts, ensure_ascii=False))},{sq(json.dumps(cor))},{sq(ex)});")
+out += ["GO", "SELECT ExamCode, COUNT(*) AS Questions FROM dbo.Questions GROUP BY ExamCode;", "GO"]
+root = pathlib.Path(__file__).resolve().parent.parent
+(root / "sql" / "02-seed-questions.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
+print(len(Q), "questions:", {c: sum(1 for q in Q if q[0] == c) for c, *_ in EXAMS})
