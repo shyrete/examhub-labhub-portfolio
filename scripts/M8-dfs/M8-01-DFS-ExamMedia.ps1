@@ -127,6 +127,7 @@ if (-not (Test-Existe { Get-DfsnRoot -Path $nsPath -ErrorAction Stop })) {
 foreach ($s in $NamespaceServers) {
     $cible = "\\$s\$NamespaceName"
     # DFS renvoie le nom complet (\\DFS1.corp.eubs.lab\...) : on compare le nom court du serveur
+    # NOTE : correction ajoutee apres la fin du labo, pas encore testee sur un vrai serveur DFS
     $deja  = Test-Existe { Get-DfsnRootTarget -Path $nsPath -ErrorAction Stop |
         Where-Object { ((($_.TargetPath -split '\\')[2]) -split '\.')[0] -eq $s } }
     if (-not $deja) { New-DfsnRootTarget -Path $nsPath -TargetPath $cible | Out-Null }

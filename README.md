@@ -1,6 +1,6 @@
 # EU ExamHub & LabHub — Highly available exam platform and isolated practice labs
 
-> **Training case study.** EU Business School is a fictional client used for this project. This repository is not published, approved or affiliated with EU Business School.
+> **Training case study.** The scenario is fictional: this project was not commissioned or approved by EU Business School and is not affiliated with it.
 > Built during my systems & cloud administration training at **DigitalCity / Bruxelles Formation** (Brussels, December 2026), in a team of two.
 
 🇫🇷 [Résumé en français](#-résumé-en-français) plus bas.
@@ -109,7 +109,7 @@ Screenshots taken during the missions. Personal accounts and tenant identifiers 
 ![Control test from the gateway](proofs/08-labhub-control-test-from-gateway.png)
 ![Intruder refused by RD Gateway](proofs/10-rd-gateway-intruder-refused.png)
 
-**Operations from Azure.** The headquarters servers registered in Azure Arc, managed from the Azure portal (Update Manager patches them on Sundays at 03:00).
+**Operations from Azure.** Four headquarters servers are registered in Azure Arc and visible in the Azure portal. In the lab, the two web servers (EXWEB01 and EXWEB02) are assigned to an Update Manager schedule: Sundays at 03:00.
 
 ![Azure Arc connected servers](proofs/09-azure-arc-connected-servers.png)
 
@@ -122,14 +122,14 @@ Screenshots taken during the missions. Personal accounts and tenant identifiers 
 | `Test-ADServiceAccount` failed remotely | Kerberos double hop: credentials not forwarded | Run `Install-` / `Test-ADServiceAccount` locally on each web server |
 | Azure Arc registration refused | Student subscription limits regions and requires MFA | Italy North region + MFA token (production: Switzerland North) |
 | LabHub host disk full | 60 GB differencing disk | Converted and extended to 300 GB without rebuilding the VM |
-| Passwords found in 3 scripts | Prompt text and PFX password in clear | Masked input + secret scan before every push |
+| Passwords found in 3 scripts | Prompt text and PFX password in clear | Masked input + secret scan before publishing |
 | HTML5 RD web client couldn't be installed | — | Kept classic RD Web Access + Remote Desktop client; HTML5 listed as an evolution |
 | Windows Admin Center | Not enough time | Described for production, not installed in the lab |
 | Entra application proxy | Not built | Described for production (exams from home with zero inbound port) |
 
 ## 6. Scripts
 
-PowerShell (and one Bash script for Azure Cloud Shell), one folder per mission. Every script is **re-runnable**, checks its prerequisites first, and is tested with `-WhatIf` before any change.
+PowerShell (and one Bash script for Azure Cloud Shell), one folder per mission. The main deployment scripts are written to be **re-runnable**. VM deployment, the exam-room GPO and lab removal also support `-WhatIf`, to preview changes before applying them.
 
 ```
 scripts/
@@ -169,7 +169,7 @@ Windows Server 2025 · Hyper-V (incl. nested) · Active Directory (2 forests) ·
 
 ## 🇫🇷 Résumé en français
 
-Projet de fin de formation (DigitalCity / Bruxelles Formation, décembre 2026), réalisé en binôme, sur un cas fictif : une école de commerce qui ouvre une école de technologie et a besoin de deux plateformes. **ExamHub** pour des examens en ligne équitables et sécurisés, et **LabHub** pour des labs pratiques isolés, un par étudiant.
+Projet de fin de formation (DigitalCity / Bruxelles Formation, décembre 2026), réalisé en binôme, sur un scénario fictif : une école de commerce qui ouvre une école de technologie et a besoin de deux plateformes. **ExamHub** pour des examens en ligne équitables et sécurisés, et **LabHub** pour des labs pratiques isolés, un par étudiant.
 
 Nous avons conçu une **architecture de production** complète (siège à Genève entièrement redondant, deux campus autonomes, zone LabHub isolée, reprise dans Azure), puis construit une **maquette** sur trois machines de la classe. Nous avons **provoqué trois pannes** (serveur web, serveur SQL, serveur de fichiers) : l'examen ne s'est jamais arrêté, sans aucune réponse perdue. Les problèmes rencontrés, leurs causes et nos corrections sont documentés, ainsi que les écarts entre le labo et la production.
 
@@ -185,5 +185,5 @@ Project built as a team of two:
 ## About me
 
 Career switcher into systems & cloud administration, based in Brussels.
-**Microsoft Certified: Azure Administrator Associate (AZ-104)** · **AZ-802**
+**Microsoft Certified: Windows Server (AZ-802)** · **Microsoft Certified: Azure Administrator Associate (AZ-104)** · **AWS Certified Cloud Practitioner (CLF-C02)**
 🔗 [LinkedIn](https://www.linkedin.com/in/shyrete-neziri)
