@@ -78,6 +78,41 @@ The class LAN plays the role of the Internet. Sites are linked by static routes 
 
 **Why 13 s and not 5.7 s?** In a planned failover the cluster is told in advance. In a real failure it first has to *detect* that the primary is gone, then fail over. The test loop also polled every 2 s (± 2 s precision).
 
+### 📸 Proofs
+
+Screenshots taken during the missions. Personal accounts and tenant identifiers are masked.
+
+**Web server down — NLB keeps ExamHub online.** EXWEB01 is stopped; the page footer shows that EXWEB02 answered.
+
+![NLB failover](proofs/01-nlb-failover-exweb02-answers.png)
+
+**SQL Server Always On — real failure.** Right: the test loop queries the listener every 2 s. After the SQL service is stopped on the primary, about 13 s without answer, then EXSQL01 takes over. Left: both replicas `HEALTHY` before the test.
+
+![SQL real failover](proofs/02-sql-alwayson-real-failover-13s.png)
+
+**DFS — replication to Munich, then DFS1 down.** A file created at headquarters is on FS-MUC 30 s later. With DFS1 stopped, the single path still works, even for writes (served by DFS2).
+
+![DFS replication to Munich](proofs/03-dfs-replication-to-munich.png)
+![DFS1 down, path still works](proofs/04-dfs1-down-path-still-works.png)
+
+**Hybrid identity — only one OU goes to the cloud.** Entra Connect Sync filters on the `Sync-M365` OU: no admin account is synchronised.
+
+![Entra Connect OU filtering](proofs/05-entra-connect-ou-filtering.png)
+
+**One sign-in, then MFA.** Signed in to Windows once: ExamHub opens with no login box. Microsoft 365 only asks for an Authenticator approval with number matching.
+
+![ExamHub without password](proofs/06-sso-examhub-no-password.png)
+![MFA number matching](proofs/07-mfa-number-matching.png)
+
+**LabHub isolation.** Control test from the RD Gateway (the only host allowed by the port ACLs): the labs answer on 3389. From a lab, other labs and the school's DCs are unreachable. A user outside the `Lab-Students` group is refused by the gateway.
+
+![Control test from the gateway](proofs/08-labhub-control-test-from-gateway.png)
+![Intruder refused by RD Gateway](proofs/10-rd-gateway-intruder-refused.png)
+
+**Operations from Azure.** The headquarters servers registered in Azure Arc, managed from the Azure portal (Update Manager patches them on Sundays at 03:00).
+
+![Azure Arc connected servers](proofs/09-azure-arc-connected-servers.png)
+
 ## 5. What didn't work (and what we learned)
 
 | Problem | Cause | Fix / decision |
